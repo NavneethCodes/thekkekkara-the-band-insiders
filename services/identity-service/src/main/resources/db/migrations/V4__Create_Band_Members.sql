@@ -1,5 +1,5 @@
 CREATE TABLE IF NOT EXISTS band_memberships (
-    id BIGSERIAL PRIMARY KEY,
+    membership_id BIGSERIAL PRIMARY KEY,
     user_id BIGINT NOT NULL,
     band_id BIGINT NOT NULL,
     role_id BIGINT NOT NULL,
