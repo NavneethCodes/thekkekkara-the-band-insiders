@@ -1,0 +1,39 @@
+meta {
+  name: Update custom role
+  type: http
+  seq: 8
+}
+
+put {
+  url: {{baseUrl}}/api/v1/bands/{{fixtureBandId}}/roles/{{customRoleId}}
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{adminToken}}
+}
+
+body:json {
+  {}
+}
+
+script:pre-request {
+  const baseUrl = String(bru.getEnvVar("baseUrl") || "");
+  if (!/^http:\/\/(localhost|127\.0\.0\.1):[0-9]+$/.test(baseUrl)) {
+    throw new Error("Use a dedicated local Identity instance.");
+  }
+  if (String(bru.getEnvVar("allowFixtureWrites")) !== "true") {
+    throw new Error("Enable fixture writes only on a disposable local database.");
+  }
+  if (!bru.getVar("fixtureRunId")) throw new Error("Missing runtime fixture variable: fixtureRunId");
+  if (!bru.getVar("adminToken")) throw new Error("Missing runtime fixture variable: adminToken");
+  if (!bru.getVar("fixtureBandId")) throw new Error("Missing runtime fixture variable: fixtureBandId");
+  if (!bru.getVar("customRoleId")) throw new Error("Missing runtime fixture variable: customRoleId");
+  req.setBody({roleNameString: "FIXTURE_LEAD_VIOLINIST", roleDescriptionString: "Updated integration fixture"});
+}
+
+tests {
+  test("HTTP 200", function () { expect(res.getStatus()).to.equal(200); });
+  test("Role updated", function () { expect(res.getBody().roleNameString).to.equal("FIXTURE_LEAD_VIOLINIST"); });
+}

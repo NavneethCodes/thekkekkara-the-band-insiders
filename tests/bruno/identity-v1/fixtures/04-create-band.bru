@@ -1,0 +1,43 @@
+meta {
+  name: Create disposable band
+  type: http
+  seq: 4
+}
+
+post {
+  url: {{baseUrl}}/api/v1/bands
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{adminToken}}
+}
+
+body:json {
+  {}
+}
+
+script:pre-request {
+  const baseUrl = String(bru.getEnvVar("baseUrl") || "");
+  if (!/^http:\/\/(localhost|127\.0\.0\.1):[0-9]+$/.test(baseUrl)) {
+    throw new Error("Use a dedicated local Identity instance.");
+  }
+  if (String(bru.getEnvVar("allowFixtureWrites")) !== "true") {
+    throw new Error("Enable fixture writes only on a disposable local database.");
+  }
+  if (!bru.getVar("adminToken")) throw new Error("Missing runtime fixture variable: adminToken");
+  for (const key of ["fixtureBandId","fixtureUserId","memberRoleId","customRoleId","fixtureMembershipId","fixtureToken","fixtureUsername"]) bru.deleteVar(key);
+  const marker = Date.now().toString() + Math.floor(Math.random()*10000).toString();
+  bru.setVar("fixtureRunId", marker);
+  req.setBody({bandNameString: "Identity fixture " + marker, bandDescriptionString: "Disposable local integration fixture"});
+}
+
+script:post-response {
+  if (res.getStatus() === 201) bru.setVar("fixtureBandId", res.getBody().bandIdLong);
+}
+
+tests {
+  test("HTTP 201", function () { expect(res.getStatus()).to.equal(201); });
+
+}

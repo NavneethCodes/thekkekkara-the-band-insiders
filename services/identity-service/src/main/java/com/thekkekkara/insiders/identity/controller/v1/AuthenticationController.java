@@ -11,6 +11,7 @@ import org.springframework.web.bind.annotation.RestController;
 import com.thekkekkara.insiders.identity.dto.auth.LoginRequest;
 import com.thekkekkara.insiders.identity.dto.auth.LoginResponse;
 import com.thekkekkara.insiders.identity.service.AuthenticationService;
+import com.thekkekkara.insiders.identity.service.UserService;
 
 import jakarta.validation.Valid;
 
@@ -19,10 +20,12 @@ import jakarta.validation.Valid;
 public class AuthenticationController {
 
     private final AuthenticationService authenticationService;
+    private final UserService userService;
 
     public AuthenticationController(
-            AuthenticationService authenticationService) {
+            AuthenticationService authenticationService, UserService userService) {
         this.authenticationService = authenticationService;
+        this.userService = userService;
     }
 
     @PostMapping("/login")
@@ -34,5 +37,11 @@ public class AuthenticationController {
         return ResponseEntity
                 .status(HttpStatus.OK)
                 .body(loginResponse);
+    }
+
+    @PostMapping("/logout-all")
+    public ResponseEntity<Void> logoutAll() {
+        this.userService.revokeCurrentUserSessions();
+        return ResponseEntity.noContent().build();
     }
 }

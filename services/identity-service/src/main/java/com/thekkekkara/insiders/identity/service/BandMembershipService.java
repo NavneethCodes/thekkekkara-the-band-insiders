@@ -2,6 +2,7 @@ package com.thekkekkara.insiders.identity.service;
 
 import java.util.List;
 
+import com.thekkekkara.insiders.identity.domain.BandMembership;
 import com.thekkekkara.insiders.identity.domain.Role;
 import com.thekkekkara.insiders.identity.domain.User;
 
@@ -12,8 +13,7 @@ public interface BandMembershipService {
                         Long bandIdLong);
 
         List<User> getBandMembers(
-                        Long bandIdLong,
-                        Long requestedUserIdLong);
+                        Long bandIdLong);
 
         List<Role> getUserRolesInBand(
                         Long userIdLong,
@@ -27,10 +27,13 @@ public interface BandMembershipService {
                         Long userIdLong,
                         Long bandIdLong);
 
-        void addMemberToBand(
+        BandMembership addMemberToBand(
                         Long userIdLong,
                         Long bandIdLong,
                         Long roleIdLong);
+
+        void removeMembership(
+                        Long membershipIdLong);
 
         void removeMemberFromBand(
                         Long userIdLong,

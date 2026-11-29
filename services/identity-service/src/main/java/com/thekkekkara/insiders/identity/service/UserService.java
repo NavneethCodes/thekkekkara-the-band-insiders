@@ -5,13 +5,21 @@ import com.thekkekkara.insiders.identity.domain.User;
 public interface UserService {
     User createUser(User user);
 
+    User updateUser(User user);
+
+    User getCurrentUser();
+
+    User updateAccountStatus(Long userIdLong, boolean enabledBoolean, boolean accountLockedBoolean);
+
+    void changeCurrentUserPassword(String currentPasswordString, String newPasswordString);
+
+    void revokeCurrentUserSessions();
+
     User getUserById(Long userId);
 
     User getUserByUsername(String usernameString);
 
     User getUserByEmail(String emailString);
-
-    User getUserByUsernameForAuth(String usernameString);
 
     boolean doesUserExistByUsername(String usernameString);
 
@@ -19,5 +27,4 @@ public interface UserService {
 
     void deleteUserById(Long userIdLong);
 
-    boolean isPlatformAdminByUserId(Long userIdLong);
 }

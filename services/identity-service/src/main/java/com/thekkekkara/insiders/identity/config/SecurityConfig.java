@@ -19,7 +19,7 @@ import org.springframework.security.web.SecurityFilterChain;
 public class SecurityConfig {
 
     @Bean
-    public SecurityFilterChain securityFilterChain(HttpSecurity http)
+    public SecurityFilterChain securityFilterChain(HttpSecurity http, SecurityErrorHandler errorHandler)
             throws Exception {
 
         http
@@ -33,7 +33,11 @@ public class SecurityConfig {
                                 "/api/v1/auth/login")
                         .permitAll()
                         .anyRequest().authenticated())
+                .exceptionHandling(errors -> errors.authenticationEntryPoint(errorHandler)
+                        .accessDeniedHandler(errorHandler))
                 .oauth2ResourceServer(oauth2 -> oauth2
+                        .authenticationEntryPoint(errorHandler)
+                        .accessDeniedHandler(errorHandler)
                         .jwt(jwt -> jwt
                                 .jwtAuthenticationConverter(
                                         platformAdminJwtAuthenticationConverter())));

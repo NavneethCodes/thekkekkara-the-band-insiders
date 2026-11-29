@@ -1,0 +1,33 @@
+meta {
+  name: Administrator login
+  type: http
+  seq: 2
+}
+
+post {
+  url: {{baseUrl}}/api/v1/auth/login
+  body: json
+  auth: none
+}
+
+body:json {
+  {}
+}
+
+script:pre-request {
+  const baseUrl = String(bru.getEnvVar("baseUrl") || "");
+  if (!/^http:\/\/(localhost|127\.0\.0\.1):[0-9]+$/.test(baseUrl)) {
+    throw new Error("Use a dedicated local Identity instance.");
+  }
+  bru.deleteVar("adminToken");
+  req.setBody({usernameString: bru.getEnvVar("adminUsername"), passwordString: bru.getEnvVar("adminPassword")});
+}
+
+script:post-response {
+  if (res.getStatus() === 200 && res.getBody().platformAdminBoolean === true) bru.setVar("adminToken", res.getBody().accessTokenString);
+}
+
+tests {
+  test("HTTP 200", function () { expect(res.getStatus()).to.equal(200); });
+  test("Administrator token returned", function () { expect(res.getBody().platformAdminBoolean).to.equal(true); expect(res.getBody().accessTokenString).to.be.a("string"); });
+}

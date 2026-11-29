@@ -79,6 +79,13 @@ public class BandRepository {
                 return results.stream().findFirst();
         }
 
+        /** Call within an enclosing transaction to serialize changes to band authorization state. */
+        public boolean lockById(Long bandIdLong) {
+                String sql = "SELECT band_id FROM bands WHERE band_id = :bandId FOR UPDATE";
+                MapSqlParameterSource parameters = new MapSqlParameterSource().addValue("bandId", bandIdLong);
+                return !this.jdbcTemplate.queryForList(sql, parameters, Long.class).isEmpty();
+        }
+
         public Optional<BandEntity> findByBandName(String bandNameString) {
 
                 String sql = """
@@ -121,6 +128,13 @@ public class BandRepository {
                                 parameters,
                                 Boolean.class);
 
+                return Boolean.TRUE.equals(exists);
+        }
+
+        public boolean hasMemberships(Long bandIdLong) {
+                Boolean exists = this.jdbcTemplate.queryForObject(
+                                "SELECT EXISTS (SELECT 1 FROM band_memberships WHERE band_id = :bandId)",
+                                new MapSqlParameterSource().addValue("bandId", bandIdLong), Boolean.class);
                 return Boolean.TRUE.equals(exists);
         }
 

@@ -172,9 +172,11 @@ public class BandMembershipRepository {
         String sql = """
                 SELECT EXISTS (
                     SELECT 1
-                    FROM band_memberships
-                    WHERE user_id = :userId
-                      AND band_id = :bandId
+                    FROM band_memberships m
+                    JOIN roles r ON r.role_id = m.role_id
+                        AND r.band_id = m.band_id
+                    WHERE m.user_id = :userId
+                      AND m.band_id = :bandId
                 )
                 """;
 
@@ -198,10 +200,12 @@ public class BandMembershipRepository {
         String sql = """
                 SELECT EXISTS (
                     SELECT 1
-                    FROM band_memberships
-                    WHERE user_id = :userId
-                      AND band_id = :bandId
-                      AND role_id = :roleId
+                    FROM band_memberships m
+                    JOIN roles r ON r.role_id = m.role_id
+                        AND r.band_id = m.band_id
+                    WHERE m.user_id = :userId
+                      AND m.band_id = :bandId
+                      AND m.role_id = :roleId
                 )
                 """;
 

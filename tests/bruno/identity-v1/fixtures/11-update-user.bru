@@ -1,0 +1,39 @@
+meta {
+  name: Update disposable user profile
+  type: http
+  seq: 11
+}
+
+put {
+  url: {{baseUrl}}/api/v1/users/{{fixtureUserId}}
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{adminToken}}
+}
+
+body:json {
+  {}
+}
+
+script:pre-request {
+  const baseUrl = String(bru.getEnvVar("baseUrl") || "");
+  if (!/^http:\/\/(localhost|127\.0\.0\.1):[0-9]+$/.test(baseUrl)) {
+    throw new Error("Use a dedicated local Identity instance.");
+  }
+  if (String(bru.getEnvVar("allowFixtureWrites")) !== "true") {
+    throw new Error("Enable fixture writes only on a disposable local database.");
+  }
+  if (!bru.getVar("fixtureRunId")) throw new Error("Missing runtime fixture variable: fixtureRunId");
+  if (!bru.getVar("adminToken")) throw new Error("Missing runtime fixture variable: adminToken");
+  if (!bru.getVar("fixtureUserId")) throw new Error("Missing runtime fixture variable: fixtureUserId");
+  if (!bru.getVar("fixtureUsername")) throw new Error("Missing runtime fixture variable: fixtureUsername");
+  req.setBody({usernameString:bru.getVar("fixtureUsername"), emailString:bru.getVar("fixtureUsername")+"@example.test", firstNameString:"Updated", lastNameString:"Member"});
+}
+
+tests {
+  test("HTTP 200", function () { expect(res.getStatus()).to.equal(200); });
+  test("Profile updated",function(){expect(res.getBody().firstNameString).to.equal("Updated");});
+}

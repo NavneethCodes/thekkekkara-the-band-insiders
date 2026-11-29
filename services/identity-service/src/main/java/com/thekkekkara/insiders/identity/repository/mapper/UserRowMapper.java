@@ -4,11 +4,17 @@ import org.springframework.stereotype.Component;
 
 import com.thekkekkara.insiders.identity.domain.User;
 import com.thekkekkara.insiders.identity.dto.user.CreateUserRequest;
+import com.thekkekkara.insiders.identity.dto.user.UpdateUserRequest;
 import com.thekkekkara.insiders.identity.dto.user.UserResponse;
 import com.thekkekkara.insiders.identity.entity.UserEntity;
 
 @Component
 public class UserRowMapper {
+
+    public User toDomain(Long userIdLong, UpdateUserRequest request) {
+        return new User(userIdLong, request.usernameString(), request.emailString(), null,
+                request.firstNameString(), request.lastNameString(), null, null, null, null);
+    }
 
     public User toDomain(CreateUserRequest request) {
         return new User(

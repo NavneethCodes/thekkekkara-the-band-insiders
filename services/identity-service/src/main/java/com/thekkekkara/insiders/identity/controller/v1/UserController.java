@@ -7,6 +7,7 @@ import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
@@ -15,6 +16,9 @@ import org.springframework.web.bind.annotation.RestController;
 import com.thekkekkara.insiders.identity.domain.User;
 import com.thekkekkara.insiders.identity.dto.user.CreateUserRequest;
 import com.thekkekkara.insiders.identity.dto.user.UserResponse;
+import com.thekkekkara.insiders.identity.dto.user.UpdateUserRequest;
+import com.thekkekkara.insiders.identity.dto.user.UpdateAccountStatusRequest;
+import com.thekkekkara.insiders.identity.dto.user.ChangePasswordRequest;
 import com.thekkekkara.insiders.identity.repository.mapper.UserRowMapper;
 import com.thekkekkara.insiders.identity.service.UserService;
 
@@ -45,6 +49,33 @@ public class UserController {
                 return ResponseEntity
                                 .status(HttpStatus.CREATED)
                                 .body(response);
+        }
+
+        @GetMapping("/me")
+        public ResponseEntity<UserResponse> getCurrentUser() {
+                return ResponseEntity.ok(this.mapper.toResponse(this.service.getCurrentUser()));
+        }
+
+        @PutMapping("/{userId}")
+        public ResponseEntity<UserResponse> updateUser(
+                        @PathVariable Long userId,
+                        @Valid @RequestBody UpdateUserRequest request) {
+                User user = this.mapper.toDomain(userId, request);
+                return ResponseEntity.ok(this.mapper.toResponse(this.service.updateUser(user)));
+        }
+
+        @PutMapping("/{userId}/status")
+        public ResponseEntity<UserResponse> updateAccountStatus(
+                        @PathVariable Long userId,
+                        @Valid @RequestBody UpdateAccountStatusRequest request) {
+                return ResponseEntity.ok(this.mapper.toResponse(this.service.updateAccountStatus(userId,
+                                request.enabledBoolean(), request.accountLockedBoolean())));
+        }
+
+        @PutMapping("/me/password")
+        public ResponseEntity<Void> changePassword(@Valid @RequestBody ChangePasswordRequest request) {
+                this.service.changeCurrentUserPassword(request.currentPasswordString(), request.newPasswordString());
+                return ResponseEntity.noContent().build();
         }
 
         @GetMapping("/userId")

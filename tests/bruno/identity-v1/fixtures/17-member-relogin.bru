@@ -1,0 +1,37 @@
+meta {
+  name: Login with changed fixture password
+  type: http
+  seq: 17
+}
+
+post {
+  url: {{baseUrl}}/api/v1/auth/login
+  body: json
+  auth: none
+}
+
+body:json {
+  {}
+}
+
+script:pre-request {
+  const baseUrl = String(bru.getEnvVar("baseUrl") || "");
+  if (!/^http:\/\/(localhost|127\.0\.0\.1):[0-9]+$/.test(baseUrl)) {
+    throw new Error("Use a dedicated local Identity instance.");
+  }
+  if (String(bru.getEnvVar("allowFixtureWrites")) !== "true") {
+    throw new Error("Enable fixture writes only on a disposable local database.");
+  }
+  if (!bru.getVar("fixtureRunId")) throw new Error("Missing runtime fixture variable: fixtureRunId");
+  if (!bru.getVar("fixtureUsername")) throw new Error("Missing runtime fixture variable: fixtureUsername");
+  req.setBody({usernameString:bru.getVar("fixtureUsername"),passwordString:bru.getEnvVar("fixtureNewPassword")});
+}
+
+script:post-response {
+  if (res.getStatus()===200 && !res.getBody().platformAdminBoolean) bru.setVar("fixtureToken",res.getBody().accessTokenString);
+}
+
+tests {
+  test("HTTP 200", function () { expect(res.getStatus()).to.equal(200); });
+
+}

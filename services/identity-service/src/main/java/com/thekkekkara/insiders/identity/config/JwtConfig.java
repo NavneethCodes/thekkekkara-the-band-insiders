@@ -17,6 +17,13 @@ import org.springframework.security.oauth2.jwt.JwtDecoder;
 import org.springframework.security.oauth2.jwt.JwtEncoder;
 import org.springframework.security.oauth2.jwt.NimbusJwtDecoder;
 import org.springframework.security.oauth2.jwt.NimbusJwtEncoder;
+import org.springframework.security.oauth2.jwt.Jwt;
+import org.springframework.security.oauth2.jwt.JwtValidators;
+import org.springframework.security.oauth2.core.DelegatingOAuth2TokenValidator;
+import org.springframework.security.oauth2.core.OAuth2Error;
+import org.springframework.security.oauth2.core.OAuth2TokenValidator;
+import org.springframework.security.oauth2.core.OAuth2TokenValidatorResult;
+import org.springframework.security.oauth2.jose.jws.SignatureAlgorithm;
 
 import com.nimbusds.jose.JOSEException;
 import com.nimbusds.jose.jwk.JWKSet;
@@ -57,6 +64,10 @@ public class JwtConfig {
                                 new X509EncodedKeySpec(
                                                 Base64.getDecoder().decode(publicKeyBase64)));
 
+                if (!privateKey.getModulus().equals(publicKey.getModulus()) || publicKey.getModulus().bitLength() < 2048) {
+                        throw new IllegalArgumentException("JWT requires matching RSA keys of at least 2048 bits.");
+                }
+
                 return new RSAKey.Builder(publicKey)
                                 .privateKey(privateKey)
                                 .build();
@@ -72,16 +83,32 @@ public class JwtConfig {
         @Bean
         public JwtDecoder jwtDecoder(
                         RSAKey rsaKey,
-                        @Value("${JWT_ISSUER}") String jwtIssuerString) throws JOSEException {
+                        @Value("${JWT_ISSUER}") String jwtIssuerString,
+                        @Value("${identity.jwt.audience}") String jwtAudienceString) throws JOSEException {
 
                 NimbusJwtDecoder jwtDecoder = NimbusJwtDecoder
                                 .withPublicKey(rsaKey.toRSAPublicKey())
+                                .signatureAlgorithm(SignatureAlgorithm.RS256)
                                 .build();
 
-                jwtDecoder.setJwtValidator(
-                                org.springframework.security.oauth2.jwt.JwtValidators
-                                                .createDefaultWithIssuer(jwtIssuerString));
+                jwtDecoder.setJwtValidator(new DelegatingOAuth2TokenValidator<>(
+                        JwtValidators.createDefaultWithIssuer(jwtIssuerString), requiredClaimsValidator(jwtAudienceString)));
 
                 return jwtDecoder;
+        }
+
+        static OAuth2TokenValidator<Jwt> requiredClaimsValidator(String audience) {
+                if (audience == null || audience.isBlank()) throw new IllegalArgumentException("JWT audience is required.");
+                return jwt -> {
+                        boolean validSubject;
+                        try { validSubject = Long.parseLong(jwt.getSubject()) > 0; }
+                        catch (NumberFormatException exception) { validSubject = false; }
+                        if (!validSubject || jwt.getIssuedAt() == null || jwt.getExpiresAt() == null
+                                || jwt.getAudience() == null || !jwt.getAudience().contains(audience)
+                                || JwtTokenVersion.read(jwt).isEmpty()) {
+                                return OAuth2TokenValidatorResult.failure(new OAuth2Error("invalid_token", "Required token claims are missing or invalid.", null));
+                        }
+                        return OAuth2TokenValidatorResult.success();
+                };
         }
 }

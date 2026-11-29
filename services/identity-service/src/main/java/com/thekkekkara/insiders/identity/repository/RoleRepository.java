@@ -72,6 +72,27 @@ public class RoleRepository {
                 return jdbcTemplate.queryForObject(sql, parameters, roleRowMapper);
         }
 
+        public Optional<RoleEntity> update(RoleEntity entity) {
+                String sql = """
+                                UPDATE roles
+                                SET role_name = :roleName, role_description = :roleDescription,
+                                    updated_at = CURRENT_TIMESTAMP
+                                WHERE role_id = :roleId AND band_id = :bandId
+                                RETURNING role_id, band_id, role_name, role_description, created_at, updated_at
+                                """;
+                MapSqlParameterSource parameters = new MapSqlParameterSource()
+                                .addValue("roleId", entity.getRoleIdLong())
+                                .addValue("bandId", entity.getBandIdLong())
+                                .addValue("roleName", entity.getRoleNameString())
+                                .addValue("roleDescription", entity.getRoleDescriptionString());
+                return jdbcTemplate.query(sql, parameters, roleRowMapper).stream().findFirst();
+        }
+
+        public void deleteByBandId(Long bandIdLong) {
+                jdbcTemplate.update("DELETE FROM roles WHERE band_id = :bandId",
+                                new MapSqlParameterSource().addValue("bandId", bandIdLong));
+        }
+
         public boolean existsById(Long roleIdLong) {
                 String sql = """
                                 SELECT EXISTS(SELECT 1 FROM roles WHERE role_id = :roleId)

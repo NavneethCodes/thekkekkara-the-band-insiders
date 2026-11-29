@@ -1,0 +1,36 @@
+meta {
+  name: Delete disposable user
+  type: http
+  seq: 21
+}
+
+delete {
+  url: {{baseUrl}}/api/v1/users/{{fixtureUserId}}
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{adminToken}}
+}
+
+script:pre-request {
+  const baseUrl = String(bru.getEnvVar("baseUrl") || "");
+  if (!/^http:\/\/(localhost|127\.0\.0\.1):[0-9]+$/.test(baseUrl)) {
+    throw new Error("Use a dedicated local Identity instance.");
+  }
+  if (String(bru.getEnvVar("allowFixtureWrites")) !== "true") {
+    throw new Error("Enable fixture writes only on a disposable local database.");
+  }
+  if (String(bru.getEnvVar("allowFixtureCleanup")) !== "true") {
+    throw new Error("Enable fixture cleanup explicitly after reviewing generated fixture IDs.");
+  }
+  if (!bru.getVar("fixtureRunId")) throw new Error("Missing runtime fixture variable: fixtureRunId");
+  if (!bru.getVar("adminToken")) throw new Error("Missing runtime fixture variable: adminToken");
+  if (!bru.getVar("fixtureUserId")) throw new Error("Missing runtime fixture variable: fixtureUserId");
+}
+
+tests {
+  test("HTTP 204", function () { expect(res.getStatus()).to.equal(204); });
+
+}

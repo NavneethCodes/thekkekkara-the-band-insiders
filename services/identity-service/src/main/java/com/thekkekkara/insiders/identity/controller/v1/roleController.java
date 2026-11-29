@@ -8,6 +8,7 @@ import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.ResponseStatus;
@@ -16,6 +17,7 @@ import org.springframework.web.bind.annotation.RestController;
 import com.thekkekkara.insiders.identity.domain.Role;
 import com.thekkekkara.insiders.identity.dto.role.CreateRoleRequest;
 import com.thekkekkara.insiders.identity.dto.role.RoleResponse;
+import com.thekkekkara.insiders.identity.dto.role.UpdateRoleRequest;
 import com.thekkekkara.insiders.identity.exception.ResourceNotFoundException;
 import com.thekkekkara.insiders.identity.repository.mapper.RoleRowMapper;
 import com.thekkekkara.insiders.identity.service.RoleService;
@@ -55,6 +57,15 @@ public class RoleController {
         Role createdRole = this.roleService.createRole(role);
 
         return this.mapper.toResponse(createdRole);
+    }
+
+    @PutMapping("/{roleId}")
+    public RoleResponse updateRole(
+            @PathVariable("bandId") Long bandIdLong,
+            @PathVariable("roleId") Long roleIdLong,
+            @Valid @RequestBody UpdateRoleRequest request) {
+        return this.mapper.toResponse(this.roleService.updateRole(bandIdLong, roleIdLong,
+                request.roleNameString(), request.roleDescriptionString()));
     }
 
     @GetMapping

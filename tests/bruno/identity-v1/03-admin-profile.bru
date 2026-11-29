@@ -1,0 +1,28 @@
+meta {
+  name: Administrator profile
+  type: http
+  seq: 3
+}
+
+get {
+  url: {{baseUrl}}/api/v1/users/me
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{adminToken}}
+}
+
+script:pre-request {
+  const baseUrl = String(bru.getEnvVar("baseUrl") || "");
+  if (!/^http:\/\/(localhost|127\.0\.0\.1):[0-9]+$/.test(baseUrl)) {
+    throw new Error("Use a dedicated local Identity instance.");
+  }
+  if (!bru.getVar("adminToken")) throw new Error("Missing runtime fixture variable: adminToken");
+}
+
+tests {
+  test("HTTP 200", function () { expect(res.getStatus()).to.equal(200); });
+  test("Safe user response", function () { expect(res.getBody()).to.have.property("userIdLong"); expect(res.getBody()).not.to.have.property("passwordHashString"); });
+}

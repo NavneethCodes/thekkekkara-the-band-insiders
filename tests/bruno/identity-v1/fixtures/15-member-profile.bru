@@ -1,0 +1,33 @@
+meta {
+  name: Disposable member profile
+  type: http
+  seq: 15
+}
+
+get {
+  url: {{baseUrl}}/api/v1/users/me
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{fixtureToken}}
+}
+
+script:pre-request {
+  const baseUrl = String(bru.getEnvVar("baseUrl") || "");
+  if (!/^http:\/\/(localhost|127\.0\.0\.1):[0-9]+$/.test(baseUrl)) {
+    throw new Error("Use a dedicated local Identity instance.");
+  }
+  if (String(bru.getEnvVar("allowFixtureWrites")) !== "true") {
+    throw new Error("Enable fixture writes only on a disposable local database.");
+  }
+  if (!bru.getVar("fixtureRunId")) throw new Error("Missing runtime fixture variable: fixtureRunId");
+  if (!bru.getVar("fixtureToken")) throw new Error("Missing runtime fixture variable: fixtureToken");
+  if (!bru.getVar("fixtureUserId")) throw new Error("Missing runtime fixture variable: fixtureUserId");
+}
+
+tests {
+  test("HTTP 200", function () { expect(res.getStatus()).to.equal(200); });
+  test("Own profile",function(){expect(res.getBody().userIdLong).to.equal(Number(bru.getVar("fixtureUserId")));});
+}

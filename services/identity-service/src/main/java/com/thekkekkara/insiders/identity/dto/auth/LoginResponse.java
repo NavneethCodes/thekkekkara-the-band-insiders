@@ -6,4 +6,5 @@ public record LoginResponse(
         String tokenTypeString,
         long expiresInSecondsLong,
         boolean platformAdminBoolean) {
+    @Override public String toString() { return "LoginResponse[redacted]"; }
 }

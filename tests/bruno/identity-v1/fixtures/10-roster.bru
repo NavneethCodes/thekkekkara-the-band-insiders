@@ -1,0 +1,34 @@
+meta {
+  name: Read band roster
+  type: http
+  seq: 10
+}
+
+get {
+  url: {{baseUrl}}/api/v1/bands/{{fixtureBandId}}/members
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{adminToken}}
+}
+
+script:pre-request {
+  const baseUrl = String(bru.getEnvVar("baseUrl") || "");
+  if (!/^http:\/\/(localhost|127\.0\.0\.1):[0-9]+$/.test(baseUrl)) {
+    throw new Error("Use a dedicated local Identity instance.");
+  }
+  if (String(bru.getEnvVar("allowFixtureWrites")) !== "true") {
+    throw new Error("Enable fixture writes only on a disposable local database.");
+  }
+  if (!bru.getVar("fixtureRunId")) throw new Error("Missing runtime fixture variable: fixtureRunId");
+  if (!bru.getVar("adminToken")) throw new Error("Missing runtime fixture variable: adminToken");
+  if (!bru.getVar("fixtureBandId")) throw new Error("Missing runtime fixture variable: fixtureBandId");
+  if (!bru.getVar("fixtureUserId")) throw new Error("Missing runtime fixture variable: fixtureUserId");
+}
+
+tests {
+  test("HTTP 200", function () { expect(res.getStatus()).to.equal(200); });
+  test("Roster has fixture and no private account data", function () { const user = res.getBody().find(u => u.userIdLong === Number(bru.getVar("fixtureUserId"))); expect(user).to.exist; expect(user).not.to.have.property("emailString"); expect(user).not.to.have.property("passwordHashString"); expect(user).not.to.have.property("accountLockedBoolean"); });
+}
