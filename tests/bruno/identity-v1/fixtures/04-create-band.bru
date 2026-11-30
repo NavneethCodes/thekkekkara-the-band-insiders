@@ -15,7 +15,10 @@ auth:bearer {
 }
 
 body:json {
-  {}
+  {
+    "bandNameString": "Identity fixture 1796031234567",
+    "bandDescriptionString": "Disposable local integration fixture"
+  }
 }
 
 script:pre-request {
@@ -39,5 +42,5 @@ script:post-response {
 
 tests {
   test("HTTP 201", function () { expect(res.getStatus()).to.equal(201); });
-
+  
 }

@@ -11,4 +11,8 @@ Open this collection in Bruno using the folder containing `bruno.json`.
 5. For cleanup, preferably dispose of the dedicated test database. If testing delete endpoints, confirm runtime IDs belong to this same fixture run, enable `allowFixtureCleanup=true`, and individually run 19–22 in order. Do not enable cleanup for any persistent band data.
 6. Disable both write flags after the run and clear runtime tokens and private environment values.
 
+The JSON Body tab displays a variable-based template for every request that needs a body. Pre-request scripts still build the actual payload, including unique names, numeric IDs and secret variables; GET, DELETE and logout-all do not require JSON bodies. Do not paste passwords or tokens into tracked request files. Run requests in numeric order and stop at the first failure; subsequent requests depend on runtime IDs from earlier calls.
+
+For the final fresh V14 review, create a separate ignored `prod-v14.private` environment with baseUrl `http://127.0.0.1:18083`, the synthetic administrator username, both fixture flags initially false, and the three passwords configured privately as secrets. Keep earlier V13 environment separate.
+
 The pre-request guards are an additional safety check, not a substitute for verifying database isolation. The workflows are normal API contract checks; separate automated Java tests verify authorization, validation and session-version logic. Review the actual response/status and audit rows before approving Identity V1.

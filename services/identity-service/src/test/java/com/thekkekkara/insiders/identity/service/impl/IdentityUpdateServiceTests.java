@@ -19,6 +19,7 @@ import com.thekkekkara.insiders.identity.entity.BandEntity;
 import com.thekkekkara.insiders.identity.entity.RoleEntity;
 import com.thekkekkara.insiders.identity.entity.UserEntity;
 import com.thekkekkara.insiders.identity.exception.ConflictException;
+import com.thekkekkara.insiders.identity.exception.ResourceNotFoundException;
 import com.thekkekkara.insiders.identity.repository.BandRepository;
 import com.thekkekkara.insiders.identity.repository.RoleRepository;
 import com.thekkekkara.insiders.identity.repository.UserRepository;
@@ -34,6 +35,13 @@ class IdentityUpdateServiceTests {
     private static final Long ROLE_ID = 30L;
     private static final Long USER_ID = 10L;
     private static final IdentityAuditService NO_OP_AUDIT = (action, target, band, user, role) -> { };
+
+    @Test
+    void listingRolesForMissingBandReturnsNotFound() {
+        RoleServiceImpl service = new RoleServiceImpl(new RoleStub("VIOLINIST"), new RoleRowMapper(),
+                new AuthorizationStub(), new BandStub(), NO_OP_AUDIT);
+        assertThrows(ResourceNotFoundException.class, () -> service.getRolesByBandId(999L));
+    }
 
     @Test
     void updatesCustomRoleWithoutChangingBandOrIdentity() {

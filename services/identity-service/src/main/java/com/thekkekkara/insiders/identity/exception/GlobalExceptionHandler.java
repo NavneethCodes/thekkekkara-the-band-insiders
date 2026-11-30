@@ -3,6 +3,9 @@ package com.thekkekkara.insiders.identity.exception;
 
 import java.time.LocalDateTime;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.dao.DataAccessException;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
@@ -22,6 +25,7 @@ import jakarta.validation.ConstraintViolationException;
 
 @RestControllerAdvice
 public class GlobalExceptionHandler {
+    private static final Logger LOGGER = LoggerFactory.getLogger(GlobalExceptionHandler.class);
 
     @ExceptionHandler(ResourceNotFoundException.class)
     public ResponseEntity<ApiErrorResponse> handleResourceNotFoundException(
@@ -58,6 +62,12 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(DataIntegrityViolationException.class)
     public ResponseEntity<ApiErrorResponse> handleDataConflict(DataIntegrityViolationException exception) {
         return response(HttpStatus.CONFLICT, "The operation conflicts with existing data.");
+    }
+
+    @ExceptionHandler({DataAccessException.class, IllegalStateException.class})
+    public ResponseEntity<ApiErrorResponse> handleInternalFailure(Exception exception) {
+        LOGGER.error("Identity operation failed ({})", exception.getClass().getSimpleName());
+        return response(HttpStatus.INTERNAL_SERVER_ERROR, "An unexpected server error occurred.");
     }
 
     private ResponseEntity<ApiErrorResponse> response(HttpStatus status, String message) {

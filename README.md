@@ -191,7 +191,7 @@ On Linux or macOS, load the local environment with `set -a; source ./.env; set +
 
 #### Flyway migration profiles
 
-- Default and `prod` profiles load only V1–V4 and V9–V13 from `src/main/resources/db/migrations`.
+- Default and `prod` profiles load only V1-V4 and V9-V14 from `src/main/resources/db/migrations`.
 - The explicit `dev` profile loads the additional V5–V8 fixtures from `src/dev/db/migrations`.
 - The dev migration contents remain unchanged and reside outside packaged application resources.
 - Never reset a database or repair Flyway history simply to switch profiles; use a separate fresh production database.

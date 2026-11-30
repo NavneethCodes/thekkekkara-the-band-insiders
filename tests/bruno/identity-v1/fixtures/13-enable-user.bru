@@ -15,7 +15,10 @@ auth:bearer {
 }
 
 body:json {
-  {}
+  {
+    "enabledBoolean": true,
+    "accountLockedBoolean": false
+  }
 }
 
 script:pre-request {

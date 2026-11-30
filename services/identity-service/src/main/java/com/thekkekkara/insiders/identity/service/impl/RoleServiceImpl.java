@@ -92,6 +92,8 @@ public class RoleServiceImpl implements RoleService {
     public List<Role> getRolesByBandId(Long bandIdLong) {
 
         this.authorizationService.requireBandMembership(bandIdLong);
+        this.bandRepository.findById(bandIdLong)
+                .orElseThrow(() -> new ResourceNotFoundException("Band not found."));
         return this.repository.findByBandId(bandIdLong)
                 .stream()
                 .map(this.mapper::toDomain)

@@ -6,7 +6,9 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.nio.charset.StandardCharsets;
 import java.util.List;
+import java.util.zip.CRC32;
 
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.test.context.ConfigDataApplicationContextInitializer;
@@ -14,6 +16,18 @@ import org.springframework.context.annotation.AnnotationConfigApplicationContext
 import org.springframework.core.io.ClassPathResource;
 
 class MigrationProfileTests {
+
+    @Test
+    void originalV4ChecksumRemainsCompatibleWithExistingDatabases() throws Exception {
+        var resource = new ClassPathResource("db/migrations/V4__Create_Band_Members.sql");
+        CRC32 checksum = new CRC32();
+        try (var stream = resource.getInputStream()) {
+            String sql = new String(stream.readAllBytes(), StandardCharsets.UTF_8);
+            for (String line : sql.split("\\R")) checksum.update(line.getBytes(StandardCharsets.UTF_8));
+        }
+        assertEquals(-1704273277, (int) checksum.getValue());
+        assertTrue(new ClassPathResource("db/migrations/V14__Normalize_Membership_Schema.sql").exists());
+    }
 
     private static final String CORE_LOCATION = "classpath:db/migrations";
     private static final String DEV_LOCATION = "filesystem:src/dev/db/migrations";
@@ -66,6 +80,10 @@ class MigrationProfileTests {
     private String migrationLocations(String... profiles) {
         // Only load configuration, not the application context, database or JWT keys.
         try (AnnotationConfigApplicationContext context = new AnnotationConfigApplicationContext()) {
+            // An operator's shell may still have prod/dev review environment variables.
+            // Test the checked-in profile configuration independently of that shell.
+            context.getEnvironment().getPropertySources().remove("systemEnvironment");
+            context.getEnvironment().getPropertySources().remove("systemProperties");
             context.getEnvironment().setActiveProfiles(profiles);
             new ConfigDataApplicationContextInitializer().initialize(context);
             return context.getEnvironment().getRequiredProperty("spring.flyway.locations");

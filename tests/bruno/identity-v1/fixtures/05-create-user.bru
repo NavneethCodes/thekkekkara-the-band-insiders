@@ -15,7 +15,13 @@ auth:bearer {
 }
 
 body:json {
-  {}
+  {
+    "usernameString": "{{fixtureUsername}}",
+    "emailString": "{{fixtureUsername}}@example.test",
+    "passwordString": "{{fixturePassword}}",
+    "firstNameString": "Fixture",
+    "lastNameString": "Member"
+  }
 }
 
 script:pre-request {

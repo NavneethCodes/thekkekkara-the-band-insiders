@@ -99,7 +99,12 @@ public class BandMembershipServiceImpl implements BandMembershipService {
 
         this.authorizationService.requireBandMembership(bandIdLong);
 
-        return this.findUserRoles(userIdLong, bandIdLong);
+        this.bandService.getBandById(bandIdLong);
+        List<Role> roles = this.findUserRoles(userIdLong, bandIdLong);
+        if (roles.isEmpty()) {
+            throw new ResourceNotFoundException("Band membership not found.");
+        }
+        return roles;
     }
 
     @Override

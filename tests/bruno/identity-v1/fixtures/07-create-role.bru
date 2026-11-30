@@ -15,7 +15,11 @@ auth:bearer {
 }
 
 body:json {
-  {}
+  {
+    "bandIDLong": "{{fixtureBandId}}",
+    "roleNameString": "FIXTURE_VIOLINIST",
+    "roleDescriptionString": "Integration fixture"
+  }
 }
 
 script:pre-request {

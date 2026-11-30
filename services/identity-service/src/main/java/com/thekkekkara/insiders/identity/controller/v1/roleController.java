@@ -23,6 +23,7 @@ import com.thekkekkara.insiders.identity.repository.mapper.RoleRowMapper;
 import com.thekkekkara.insiders.identity.service.RoleService;
 
 import jakarta.validation.Valid;
+import jakarta.validation.constraints.Positive;
 
 @RestController
 @RequestMapping("/api/v1/bands/{bandId}/roles")
@@ -41,7 +42,7 @@ public class RoleController {
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
     public RoleResponse createRole(
-            @PathVariable("bandId") Long bandIdLong,
+            @PathVariable("bandId") @Positive Long bandIdLong,
             @Valid @RequestBody CreateRoleRequest request) {
 
         Role role = this.mapper.toDomain(request);
@@ -61,8 +62,8 @@ public class RoleController {
 
     @PutMapping("/{roleId}")
     public RoleResponse updateRole(
-            @PathVariable("bandId") Long bandIdLong,
-            @PathVariable("roleId") Long roleIdLong,
+            @PathVariable("bandId") @Positive Long bandIdLong,
+            @PathVariable("roleId") @Positive Long roleIdLong,
             @Valid @RequestBody UpdateRoleRequest request) {
         return this.mapper.toResponse(this.roleService.updateRole(bandIdLong, roleIdLong,
                 request.roleNameString(), request.roleDescriptionString()));
@@ -70,7 +71,7 @@ public class RoleController {
 
     @GetMapping
     public List<RoleResponse> getRolesByBandId(
-            @PathVariable("bandId") Long bandIdLong) {
+            @PathVariable("bandId") @Positive Long bandIdLong) {
 
         List<RoleResponse> roles = this.roleService
                 .getRolesByBandId(bandIdLong)
@@ -78,18 +79,13 @@ public class RoleController {
                 .map(this.mapper::toResponse)
                 .toList();
 
-        if (roles.isEmpty()) {
-            throw new ResourceNotFoundException(
-                    "No roles attached to band ID: " + bandIdLong);
-        }
-
         return roles;
     }
 
     @GetMapping("/{roleIdLong}")
     public RoleResponse getRoleById(
-            @PathVariable("bandId") Long bandIdLong,
-            @PathVariable("roleIdLong") Long roleIdLong) {
+            @PathVariable("bandId") @Positive Long bandIdLong,
+            @PathVariable("roleIdLong") @Positive Long roleIdLong) {
 
         Role role = findRoleById(roleIdLong);
 
@@ -104,20 +100,10 @@ public class RoleController {
 
     @GetMapping("/name/{roleNameString}")
     public RoleResponse getRoleByBandIdAndRoleName(
-            @PathVariable("bandId") Long bandIdLong,
+            @PathVariable("bandId") @Positive Long bandIdLong,
             @PathVariable("roleNameString") String roleNameString) {
 
-        Role role;
-
-        try {
-            role = this.roleService.getRoleByBandIdAndRoleName(
-                    bandIdLong,
-                    roleNameString);
-        } catch (IllegalArgumentException exception) {
-            throw new ResourceNotFoundException(
-                    "No role named " + roleNameString
-                            + " attached to band ID: " + bandIdLong);
-        }
+        Role role = this.roleService.getRoleByBandIdAndRoleName(bandIdLong, roleNameString);
 
         return this.mapper.toResponse(role);
     }
@@ -125,8 +111,8 @@ public class RoleController {
     @DeleteMapping("/{roleId}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void deleteRole(
-            @PathVariable("bandId") Long bandIdLong,
-            @PathVariable("roleId") Long roleId) {
+            @PathVariable("bandId") @Positive Long bandIdLong,
+            @PathVariable("roleId") @Positive Long roleId) {
 
         Role role = findRoleById(roleId);
 
@@ -140,11 +126,6 @@ public class RoleController {
     }
 
     private Role findRoleById(Long roleIdLong) {
-        try {
-            return this.roleService.getRoleById(roleIdLong);
-        } catch (IllegalArgumentException exception) {
-            throw new ResourceNotFoundException(
-                    "No role found with role ID: " + roleIdLong);
-        }
+        return this.roleService.getRoleById(roleIdLong);
     }
 }

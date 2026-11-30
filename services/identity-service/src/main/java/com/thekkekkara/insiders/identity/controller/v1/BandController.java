@@ -19,6 +19,7 @@ import com.thekkekkara.insiders.identity.repository.mapper.BandRowMapper;
 import com.thekkekkara.insiders.identity.service.BandService;
 
 import jakarta.validation.Valid;
+import jakarta.validation.constraints.Positive;
 
 @RestController
 @RequestMapping("/api/v1/bands")
@@ -45,7 +46,7 @@ public class BandController {
 
     @GetMapping("/bandId")
     public ResponseEntity<BandResponse> getBandById(
-            @RequestParam Long bandIdLong) {
+            @RequestParam @Positive Long bandIdLong) {
         Band band = this.service.getBandById(bandIdLong);
         BandResponse response = this.mapper.toResponse(band);
         return ResponseEntity
@@ -65,7 +66,7 @@ public class BandController {
 
     @PutMapping("/{bandIdLong}")
     public ResponseEntity<BandResponse> updateBand(
-            @PathVariable Long bandIdLong,
+            @PathVariable @Positive Long bandIdLong,
             @Valid @RequestBody CreateBandRequest request) {
         Band band = new Band(
                 bandIdLong,
@@ -82,7 +83,7 @@ public class BandController {
 
     @DeleteMapping("/{bandIdLong}")
     public ResponseEntity<Void> deleteBand(
-            @PathVariable Long bandIdLong) {
+            @PathVariable @Positive Long bandIdLong) {
         this.service.deleteBandById(bandIdLong);
         return ResponseEntity
                 .status(HttpStatus.NO_CONTENT)

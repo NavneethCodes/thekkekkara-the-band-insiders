@@ -11,7 +11,10 @@ post {
 }
 
 body:json {
-  {}
+  {
+    "usernameString": "{{fixtureUsername}}",
+    "passwordString": "{{fixturePassword}}"
+  }
 }
 
 script:pre-request {

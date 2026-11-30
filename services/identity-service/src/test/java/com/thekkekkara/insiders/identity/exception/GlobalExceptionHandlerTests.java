@@ -13,6 +13,14 @@ class GlobalExceptionHandlerTests {
     private final GlobalExceptionHandler handler = new GlobalExceptionHandler();
 
     @Test
+    void internalFailureReturnsGenericErrorWithoutDetails() {
+        var result = handler.handleInternalFailure(new IllegalStateException("private test detail"));
+        assertEquals(HttpStatus.INTERNAL_SERVER_ERROR, result.getStatusCode());
+        assertEquals(500, result.getBody().status());
+        assertFalse(result.getBody().message().contains("private test detail"));
+    }
+
+    @Test
     void providesConsistentHttpStatusCodesAndSafeMessages() {
         assertEquals(HttpStatus.BAD_REQUEST, handler.handleInvalidRequest(new IllegalArgumentException()).getStatusCode());
         assertEquals(HttpStatus.UNAUTHORIZED, handler.handleAuthentication(new BadCredentialsException("private test detail")).getStatusCode());

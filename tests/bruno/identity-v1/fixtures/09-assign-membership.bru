@@ -15,7 +15,10 @@ auth:bearer {
 }
 
 body:json {
-  {}
+  {
+    "userIdLong": "{{fixtureUserId}}",
+    "roleIdLong": "{{memberRoleId}}"
+  }
 }
 
 script:pre-request {

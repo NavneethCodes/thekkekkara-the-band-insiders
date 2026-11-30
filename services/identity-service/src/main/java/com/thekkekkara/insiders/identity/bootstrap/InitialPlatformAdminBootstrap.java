@@ -3,6 +3,7 @@ package com.thekkekkara.insiders.identity.bootstrap;
 import java.io.Console;
 import java.nio.CharBuffer;
 import java.sql.Connection;
+import java.sql.SQLException;
 import java.util.Arrays;
 
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
@@ -20,6 +21,7 @@ public final class InitialPlatformAdminBootstrap {
 
         char[] password = null;
         char[] confirmation = null;
+        String stage = "configuration";
         try {
             BootstrapDatabaseConfig database = BootstrapDatabaseConfig.fromEnvironment(System.getenv());
             console.printf("Target: %s%n", database.targetDescription());
@@ -29,8 +31,10 @@ public final class InitialPlatformAdminBootstrap {
                 return 1;
             }
 
+            stage = "migration validation";
             database.validateMigrations();
 
+            stage = "administrator input";
             BootstrapAdminDetails details = new BootstrapAdminDetails(
                     console.readLine("Administrator username: "),
                     console.readLine("Administrator email: "),
@@ -42,6 +46,7 @@ public final class InitialPlatformAdminBootstrap {
             confirmation = console.readPassword("Confirm password: ");
             BootstrapAdminDetails.validatePassword(password, confirmation);
             String passwordHash = new BCryptPasswordEncoder(12).encode(CharBuffer.wrap(password));
+            stage = "administrator provisioning";
             try (Connection connection = database.connect()) {
                 boolean created = new InitialPlatformAdminProvisioner().createFirstAdmin(connection, details, passwordHash);
                 if (!created) {
@@ -58,6 +63,18 @@ public final class InitialPlatformAdminBootstrap {
         } catch (Exception exception) {
             // Do not print SQL exceptions, driver configuration, credentials or password hashes.
             console.printf("Bootstrap failed. Verify database connectivity, migration validation and operator permissions.%n");
+            console.printf("Diagnostic: stage=%s, category=%s%n", stage, exception.getClass().getSimpleName());
+            Throwable cause = exception.getCause();
+            if (cause != null) console.printf("Cause category: %s%n", cause.getClass().getSimpleName());
+            for (Throwable failure = exception; failure != null; failure = failure.getCause()) {
+                if (failure instanceof SQLException sqlFailure) {
+                    String state = sqlFailure.getSQLState();
+                    if (state != null && state.matches("[A-Z0-9]{5}")) {
+                        console.printf("SQLSTATE: %s%n", state);
+                    }
+                    break;
+                }
+            }
             return 1;
         } finally {
             if (password != null) Arrays.fill(password, '\0');

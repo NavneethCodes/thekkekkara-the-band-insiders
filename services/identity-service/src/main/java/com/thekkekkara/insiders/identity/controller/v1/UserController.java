@@ -23,6 +23,7 @@ import com.thekkekkara.insiders.identity.repository.mapper.UserRowMapper;
 import com.thekkekkara.insiders.identity.service.UserService;
 
 import jakarta.validation.Valid;
+import jakarta.validation.constraints.Positive;
 
 @RestController
 @RequestMapping("/api/v1/users")
@@ -58,7 +59,7 @@ public class UserController {
 
         @PutMapping("/{userId}")
         public ResponseEntity<UserResponse> updateUser(
-                        @PathVariable Long userId,
+                        @PathVariable @Positive Long userId,
                         @Valid @RequestBody UpdateUserRequest request) {
                 User user = this.mapper.toDomain(userId, request);
                 return ResponseEntity.ok(this.mapper.toResponse(this.service.updateUser(user)));
@@ -66,7 +67,7 @@ public class UserController {
 
         @PutMapping("/{userId}/status")
         public ResponseEntity<UserResponse> updateAccountStatus(
-                        @PathVariable Long userId,
+                        @PathVariable @Positive Long userId,
                         @Valid @RequestBody UpdateAccountStatusRequest request) {
                 return ResponseEntity.ok(this.mapper.toResponse(this.service.updateAccountStatus(userId,
                                 request.enabledBoolean(), request.accountLockedBoolean())));
@@ -80,7 +81,7 @@ public class UserController {
 
         @GetMapping("/userId")
         public ResponseEntity<UserResponse> getUserById(
-                        @RequestParam Long userId) {
+                        @RequestParam @Positive Long userId) {
 
                 User user = this.service.getUserById(userId);
                 UserResponse response = this.mapper.toResponse(user);
@@ -116,7 +117,7 @@ public class UserController {
 
         @DeleteMapping("/{userId}")
         public ResponseEntity<Void> deleteUserById(
-                        @PathVariable Long userId) {
+                        @PathVariable @Positive Long userId) {
 
                 this.service.deleteUserById(userId);
 
