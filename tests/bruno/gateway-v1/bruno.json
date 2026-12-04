@@ -1,0 +1,9 @@
+{
+  "version": "1",
+  "name": "Gateway V1 — Phase 1 Review",
+  "type": "collection",
+  "ignore": [
+    "node_modules",
+    ".git"
+  ]
+}

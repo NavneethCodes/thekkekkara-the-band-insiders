@@ -1,0 +1,21 @@
+meta {
+  name: Disposable profile via Gateway
+  type: http
+  seq: 3
+}
+get {
+  url: {{baseUrl}}/api/v1/users/me
+  body: none
+  auth: bearer
+}
+auth:bearer {
+  token: {{gatewayReviewToken}}
+}
+script:pre-request {
+  if (String(bru.getEnvVar("baseUrl")) !== "http://127.0.0.1:18080") throw new Error("Use the local Gateway review port only.");
+  if (!bru.getVar("gatewayReviewToken")) throw new Error("Run review login first.");
+}
+tests {
+  test("Profile forwarded", function () { expect(res.getStatus()).to.equal(200); });
+  test("User identifier returned", function () { expect(res.getBody()).to.have.property("userIdLong"); });
+}

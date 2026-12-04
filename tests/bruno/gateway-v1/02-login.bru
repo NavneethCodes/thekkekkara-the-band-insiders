@@ -1,0 +1,28 @@
+meta {
+  name: Disposable Identity login via Gateway
+  type: http
+  seq: 2
+}
+post {
+  url: {{baseUrl}}/api/v1/auth/login
+  body: json
+  auth: none
+}
+body:json {
+  {
+    "usernameString": "{{reviewUsername}}",
+    "passwordString": "{{reviewPassword}}"
+  }
+}
+script:pre-request {
+  if (String(bru.getEnvVar("baseUrl")) !== "http://127.0.0.1:18080") throw new Error("Use the local Gateway review port only.");
+  bru.deleteVar("gatewayReviewToken");
+  if (!bru.getEnvVar("reviewUsername") || !bru.getEnvVar("reviewPassword")) throw new Error("Configure the disposable review account privately.");
+  req.setBody({usernameString: bru.getEnvVar("reviewUsername"), passwordString: bru.getEnvVar("reviewPassword")});
+}
+script:post-response {
+  if (res.getStatus() === 200) bru.setVar("gatewayReviewToken", res.getBody().accessTokenString);
+}
+tests {
+  test("Login forwarded", function () { expect(res.getStatus()).to.equal(200); });
+}
