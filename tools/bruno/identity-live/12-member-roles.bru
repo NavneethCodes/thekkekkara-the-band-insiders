@@ -1,0 +1,34 @@
+meta {
+  name: Verify selected member roles
+  type: http
+  seq: 12
+}
+
+get {
+  url: {{baseUrl}}/api/v1/bands/{{liveBandId}}/members/{{selectedUserId}}/roles
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{liveAdminToken}}
+}
+
+script:pre-request {
+  if (String(bru.getEnvVar("baseUrl")) !== "http://127.0.0.1:18084") {
+    throw new Error("Select the dedicated localhost live environment on port 18084.");
+  }
+  if (!bru.getVar("liveAdminToken")) throw new Error("Run Administrator login first.");
+  for (const key of ["liveBandId","selectedUserId"]) {
+    const id = Number(bru.getEnvVar(key));
+    if (!Number.isSafeInteger(id) || id <= 0) throw new Error("Enter the actual ID in private variable: " + key);
+  }
+}
+
+tests {
+  test("HTTP 200", function () { expect(res.getStatus()).to.equal(200); });
+}
+
+docs {
+  Read-only. Verify the role assignments for the selected user in the selected band. Disable allowLiveWrites after onboarding.
+}

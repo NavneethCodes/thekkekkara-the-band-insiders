@@ -1,0 +1,47 @@
+meta {
+  name: Create custom musician role — optional
+  type: http
+  seq: 8
+}
+
+post {
+  url: {{baseUrl}}/api/v1/bands/{{liveBandId}}/roles
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{liveAdminToken}}
+}
+
+body:json {
+  {
+    "bandIDLong": "{{liveBandId}}",
+    "roleNameString": "{{customRoleName}}",
+    "roleDescriptionString": "{{customRoleDescription}}"
+  }
+}
+
+script:pre-request {
+  if (String(bru.getEnvVar("baseUrl")) !== "http://127.0.0.1:18084") {
+    throw new Error("Select the dedicated localhost live environment on port 18084.");
+  }
+  if (!bru.getVar("liveAdminToken")) throw new Error("Run Administrator login first.");
+  if (String(bru.getEnvVar("allowLiveWrites")) !== "true") throw new Error("Enable live writes only for an intentional onboarding request.");
+  for (const key of ["liveBandId"]) {
+    const id = Number(bru.getEnvVar(key));
+    if (!Number.isSafeInteger(id) || id <= 0) throw new Error("Enter the actual ID in private variable: " + key);
+  }
+  for (const key of ["customRoleName"]) {
+    if (!String(bru.getEnvVar(key) || "").trim()) throw new Error("Fill in private environment variable: " + key);
+  }
+  req.setBody({bandIDLong: Number(bru.getEnvVar("liveBandId")), roleNameString: bru.getEnvVar("customRoleName"), roleDescriptionString: bru.getEnvVar("customRoleDescription") || ""});
+}
+
+tests {
+  test("HTTP 201", function () { expect(res.getStatus()).to.equal(201); });
+}
+
+docs {
+  DATA ENTRY: Fill customRoleName (for example, VIOLINIST or VOCALIST) and customRoleDescription (optional) in live.private. OWNER, MANAGER and MEMBER already exist. This creates a band-scoped ordinary role, not a platform administrator. Copy returned roleIdLong to selectedRoleId when needed.
+}

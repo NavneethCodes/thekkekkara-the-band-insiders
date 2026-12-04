@@ -1,0 +1,31 @@
+name: insiders-live
+
+services:
+  postgres:
+    image: postgres:18.4
+    container_name: insiders-live-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: insiders_live
+      POSTGRES_USER: insiders_live_operator
+      POSTGRES_PASSWORD_FILE: /run/secrets/postgres_admin_password
+    secrets:
+      - postgres_admin_password
+    ports:
+      - "127.0.0.1:55433:5432"
+    volumes:
+      - postgres-data:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U insiders_live_operator -d insiders_live"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+
+secrets:
+  postgres_admin_password:
+    file: ./secrets/postgres-admin-password.txt
+
+volumes:
+  postgres-data:
+    external: true
+    name: insiders-live-postgres-data

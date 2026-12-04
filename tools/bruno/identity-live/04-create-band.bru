@@ -1,0 +1,42 @@
+meta {
+  name: Create actual band — once
+  type: http
+  seq: 4
+}
+
+post {
+  url: {{baseUrl}}/api/v1/bands
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{liveAdminToken}}
+}
+
+body:json {
+  {
+    "bandNameString": "{{liveBandName}}",
+    "bandDescriptionString": "{{liveBandDescription}}"
+  }
+}
+
+script:pre-request {
+  if (String(bru.getEnvVar("baseUrl")) !== "http://127.0.0.1:18084") {
+    throw new Error("Select the dedicated localhost live environment on port 18084.");
+  }
+  if (!bru.getVar("liveAdminToken")) throw new Error("Run Administrator login first.");
+  if (String(bru.getEnvVar("allowLiveWrites")) !== "true") throw new Error("Enable live writes only for an intentional onboarding request.");
+  for (const key of ["liveBandName"]) {
+    if (!String(bru.getEnvVar(key) || "").trim()) throw new Error("Fill in private environment variable: " + key);
+  }
+  req.setBody({bandNameString: bru.getEnvVar("liveBandName"), bandDescriptionString: bru.getEnvVar("liveBandDescription") || ""});
+}
+
+tests {
+  test("HTTP 201", function () { expect(res.getStatus()).to.equal(201); });
+}
+
+docs {
+  DATA ENTRY: In live.private, set liveBandName to the actual band name and liveBandDescription to its description (optional). Enable allowLiveWrites only when ready. Send once; copy the returned bandIdLong into liveBandId in your private environment. If the band already exists, use its existing ID and skip this request.
+}

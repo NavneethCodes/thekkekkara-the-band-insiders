@@ -1,0 +1,43 @@
+meta {
+  name: Assign selected role to selected member
+  type: http
+  seq: 10
+}
+
+post {
+  url: {{baseUrl}}/api/v1/bands/{{liveBandId}}/memberships
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{liveAdminToken}}
+}
+
+body:json {
+  {
+    "userIdLong": "{{selectedUserId}}",
+    "roleIdLong": "{{selectedRoleId}}"
+  }
+}
+
+script:pre-request {
+  if (String(bru.getEnvVar("baseUrl")) !== "http://127.0.0.1:18084") {
+    throw new Error("Select the dedicated localhost live environment on port 18084.");
+  }
+  if (!bru.getVar("liveAdminToken")) throw new Error("Run Administrator login first.");
+  if (String(bru.getEnvVar("allowLiveWrites")) !== "true") throw new Error("Enable live writes only for an intentional onboarding request.");
+  for (const key of ["liveBandId","selectedUserId","selectedRoleId"]) {
+    const id = Number(bru.getEnvVar(key));
+    if (!Number.isSafeInteger(id) || id <= 0) throw new Error("Enter the actual ID in private variable: " + key);
+  }
+  req.setBody({userIdLong: Number(bru.getEnvVar("selectedUserId")), roleIdLong: Number(bru.getEnvVar("selectedRoleId"))});
+}
+
+tests {
+  test("HTTP 201", function () { expect(res.getStatus()).to.equal(201); });
+}
+
+docs {
+  DATA ENTRY: Verify liveBandId, selectedUserId and selectedRoleId before sending. Use the role ID from the selected band's role list. Assign OWNER only to the actual owner and MANAGER only to the actual manager; assign ordinary member/musician roles to performers. Repeat deliberately for multiple appropriate roles. Never use test fixture IDs.
+}

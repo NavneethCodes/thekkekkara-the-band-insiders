@@ -1,0 +1,45 @@
+meta {
+  name: Create actual user — one person at a time
+  type: http
+  seq: 7
+}
+
+post {
+  url: {{baseUrl}}/api/v1/users
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{liveAdminToken}}
+}
+
+body:json {
+  {
+    "usernameString": "{{memberUsername}}",
+    "emailString": "{{memberEmail}}",
+    "passwordString": "{{memberPassword}}",
+    "firstNameString": "{{memberFirstName}}",
+    "lastNameString": "{{memberLastName}}"
+  }
+}
+
+script:pre-request {
+  if (String(bru.getEnvVar("baseUrl")) !== "http://127.0.0.1:18084") {
+    throw new Error("Select the dedicated localhost live environment on port 18084.");
+  }
+  if (!bru.getVar("liveAdminToken")) throw new Error("Run Administrator login first.");
+  if (String(bru.getEnvVar("allowLiveWrites")) !== "true") throw new Error("Enable live writes only for an intentional onboarding request.");
+  for (const key of ["memberUsername","memberEmail","memberPassword","memberFirstName","memberLastName"]) {
+    if (!String(bru.getEnvVar(key) || "").trim()) throw new Error("Fill in private environment variable: " + key);
+  }
+  req.setBody({usernameString: bru.getEnvVar("memberUsername"), emailString: bru.getEnvVar("memberEmail"), passwordString: bru.getEnvVar("memberPassword"), firstNameString: bru.getEnvVar("memberFirstName"), lastNameString: bru.getEnvVar("memberLastName")});
+}
+
+tests {
+  test("HTTP 201", function () { expect(res.getStatus()).to.equal(201); });
+}
+
+docs {
+  DATA ENTRY: Fill memberUsername, memberEmail, memberFirstName and memberLastName in live.private, and memberPassword as a secret. Use a unique username/email and a strong unique password of at least 15 characters. Create one real person per request. Copy returned userIdLong to selectedUserId; then assign the intended role. Do not repeat if the account already exists. Clear the member fields after onboarding.
+}

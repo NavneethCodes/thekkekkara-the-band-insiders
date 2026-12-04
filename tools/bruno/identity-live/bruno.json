@@ -1,0 +1,9 @@
+{
+  "version": "1",
+  "name": "GigSync Identity — Live Local Onboarding",
+  "type": "collection",
+  "ignore": [
+    "node_modules",
+    ".git"
+  ]
+}

@@ -43,6 +43,8 @@ Use a canonical JVM timezone such as UTC for operator commands. PostgreSQL 18.4 
 
 ## Verification
 
+For persistent local real-data onboarding, use the separate [local live infrastructure guide](../../infrastructure/docker/live/README.md), `identity-live.env.example` and `start-identity-live.ps1`. This environment is localhost-only and must never be used for disposable fixture tests. Complete the remaining release and backup/restore checks before entering actual member data.
+
 For the copied development-history review, copy `identity-dev-review.env.example` to `.env.dev-review` and configure the disposable keys/password. Run `./start-identity-review.ps1 -Mode dev`; this targets only `identity_dev_review` on port 55432 and starts the service on port 18082 with the dev profile. The launcher resolves the development migrations directory from the service folder.
 
 For the disposable local review database only, copy `identity-review.env.example` to `.env.review`, set the temporary RSA key paths and leave the database password empty to prompt (or store the disposable password privately in the ignored file). Start the previously created review container and run `./start-identity-review.ps1` in PowerShell. The launcher validates the expected isolated database and service ports, reads literal key-value settings without executing them, checks the JAR and key files, starts on loopback with UTC, and restores the previous process environment on exit. Never repurpose this configuration for production or the regular development database.

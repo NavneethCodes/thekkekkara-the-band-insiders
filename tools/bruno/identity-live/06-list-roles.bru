@@ -1,0 +1,34 @@
+meta {
+  name: List roles for selected band
+  type: http
+  seq: 6
+}
+
+get {
+  url: {{baseUrl}}/api/v1/bands/{{liveBandId}}/roles
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{liveAdminToken}}
+}
+
+script:pre-request {
+  if (String(bru.getEnvVar("baseUrl")) !== "http://127.0.0.1:18084") {
+    throw new Error("Select the dedicated localhost live environment on port 18084.");
+  }
+  if (!bru.getVar("liveAdminToken")) throw new Error("Run Administrator login first.");
+  for (const key of ["liveBandId"]) {
+    const id = Number(bru.getEnvVar(key));
+    if (!Number.isSafeInteger(id) || id <= 0) throw new Error("Enter the actual ID in private variable: " + key);
+  }
+}
+
+tests {
+  test("HTTP 200", function () { expect(res.getStatus()).to.equal(200); });
+}
+
+docs {
+  Read-only. OWNER, MANAGER and MEMBER are created automatically for a new band. Record their actual IDs in your private environment as needed. Choose roles deliberately; never reuse IDs from another environment or band.
+}

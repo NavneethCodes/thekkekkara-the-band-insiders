@@ -1,0 +1,34 @@
+meta {
+  name: Verify selected user
+  type: http
+  seq: 9
+}
+
+get {
+  url: {{baseUrl}}/api/v1/users/userId?userId={{selectedUserId}}
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{liveAdminToken}}
+}
+
+script:pre-request {
+  if (String(bru.getEnvVar("baseUrl")) !== "http://127.0.0.1:18084") {
+    throw new Error("Select the dedicated localhost live environment on port 18084.");
+  }
+  if (!bru.getVar("liveAdminToken")) throw new Error("Run Administrator login first.");
+  for (const key of ["selectedUserId"]) {
+    const id = Number(bru.getEnvVar(key));
+    if (!Number.isSafeInteger(id) || id <= 0) throw new Error("Enter the actual ID in private variable: " + key);
+  }
+}
+
+tests {
+  test("HTTP 200", function () { expect(res.getStatus()).to.equal(200); });
+}
+
+docs {
+  Read-only. Fill selectedUserId with the actual userIdLong. Confirm the correct user before assigning any membership.
+}
